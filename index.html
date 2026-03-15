@@ -1,0 +1,1897 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MQE Calculator Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root {
+  --bg:#0e0e10; --surface:#17171c; --card:#1e1e25; --card2:#252530;
+  --border:#2a2a34; --border2:#38384a;
+  --ember:#d4930a; --ember2:#f0a820; --ember3:#ffc84a;
+  --ember-bg:rgba(212,147,10,0.09); --ember-border:rgba(212,147,10,0.25);
+  --green:#22c55e; --green2:#4ade80;
+  --blue:#3b82f6; --blue2:#60a5fa;
+  --red:#ef4444;
+  --text:#e4e4ec; --muted:#6b6b80; --dimmed:#3e3e50;
+  --radius:14px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
+body{font-family:'Barlow',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  opacity:0.35;}
+
+header{position:sticky;top:0;z-index:100;background:rgba(14,14,16,0.95);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--border);}
+.header-inner{max-width:980px;margin:0 auto;display:flex;align-items:center;
+  justify-content:space-between;padding:0.85rem 1rem;}
+.logo-row{display:flex;align-items:center;gap:0.75rem;}
+.logo-mark{width:40px;height:40px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--ember) 0%,#7a4c00 100%);
+  display:flex;align-items:center;justify-content:center;font-size:1.2rem;
+  box-shadow:0 2px 16px rgba(212,147,10,0.3);}
+.logo-name{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:0.07em;color:#fff;line-height:1;}
+.logo-tagline{font-size:0.6rem;font-weight:600;letter-spacing:0.18em;color:var(--muted);text-transform:uppercase;}
+.header-right{display:flex;align-items:center;gap:0.6rem;}
+.version-tag{font-size:0.65rem;font-weight:700;letter-spacing:0.08em;padding:0.25rem 0.65rem;
+  border-radius:20px;background:var(--ember-bg);border:1px solid var(--ember-border);color:var(--ember2);text-transform:uppercase;}
+.btn-empresa{background:var(--ember-bg);border:1px solid var(--ember-border);
+  color:var(--ember2);font-family:'Barlow',sans-serif;font-size:0.72rem;font-weight:700;
+  letter-spacing:0.06em;text-transform:uppercase;padding:0.4rem 0.75rem;border-radius:8px;
+  cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:0.35rem;}
+.btn-empresa:hover{background:rgba(212,147,10,0.18);}
+
+.steps-nav{position:relative;z-index:1;background:var(--surface);border-bottom:1px solid var(--border);
+  overflow-x:auto;scrollbar-width:none;}
+.steps-nav::-webkit-scrollbar{display:none;}
+.steps-inner{max-width:980px;margin:0 auto;display:flex;padding:0 0.5rem;}
+.step-tab{flex:1;min-width:80px;display:flex;flex-direction:column;align-items:center;
+  padding:0.65rem 0.5rem;cursor:pointer;transition:all 0.2s;
+  font-size:0.72rem;font-weight:600;letter-spacing:0.04em;color:var(--muted);
+  text-transform:uppercase;gap:0.25rem;border-bottom:2px solid transparent;white-space:nowrap;}
+.step-tab:hover{color:var(--text);background:rgba(255,255,255,0.02);}
+.step-tab.active{color:var(--ember2);border-bottom-color:var(--ember2);}
+.step-tab.done{color:var(--green);}
+.step-tab.done .step-num{background:var(--green);color:#000;}
+.step-num{width:22px;height:22px;border-radius:50%;background:var(--card2);
+  font-size:0.7rem;font-weight:800;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+.step-tab.active .step-num{background:var(--ember2);color:#000;}
+
+.page{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:1.25rem 1rem 5rem;}
+
+.step-panel{display:none;}
+.step-panel.active{display:block;animation:fadeUp 0.28s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.section{margin-bottom:1rem;}
+.section-header{display:flex;align-items:center;gap:0.55rem;margin-bottom:0.75rem;}
+.section-icon{font-size:0.85rem;width:28px;height:28px;border-radius:7px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--ember-bg);border:1px solid var(--ember-border);flex-shrink:0;}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:0.12em;color:#fff;}
+.section-sub{font-size:0.75rem;color:var(--muted);margin-top:1px;}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.card:hover{border-color:var(--border2);}
+
+.field-row{display:grid;grid-template-columns:1fr auto;align-items:center;
+  padding:0.6rem 1rem;gap:0.75rem;border-bottom:1px solid rgba(255,255,255,0.035);transition:background 0.15s;}
+.field-row:last-of-type{border-bottom:none;}
+.field-row:hover{background:rgba(255,255,255,0.012);}
+.field-label{font-size:0.84rem;font-weight:500;color:var(--muted);line-height:1.4;}
+
+.input-wrap{display:flex;align-items:center;background:rgba(0,0,0,0.4);
+  border:1px solid var(--border);border-radius:8px;overflow:hidden;transition:all 0.2s;width:150px;}
+.input-wrap:focus-within{border-color:var(--ember);box-shadow:0 0 0 3px rgba(212,147,10,0.1);}
+.input-sym{padding:0 0.5rem 0 0.65rem;font-size:0.82rem;font-weight:600;color:var(--ember2);
+  background:rgba(212,147,10,0.05);border-right:1px solid var(--border);
+  align-self:stretch;display:flex;align-items:center;flex-shrink:0;}
+input[type="number"]{background:transparent;border:none;outline:none;
+  color:#fff;font-family:'Barlow',sans-serif;font-size:0.9rem;font-weight:600;
+  padding:0.55rem 0.5rem;width:100%;min-width:0;-moz-appearance:textfield;}
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;}
+
+.text-field{width:100%;background:rgba(0,0,0,0.4);border:1px solid var(--border);
+  border-radius:8px;padding:0.65rem 0.85rem;color:#fff;font-family:'Barlow',sans-serif;
+  font-size:0.9rem;font-weight:500;outline:none;transition:all 0.2s;}
+.text-field:focus{border-color:var(--ember);box-shadow:0 0 0 3px rgba(212,147,10,0.1);}
+.text-field::placeholder{color:var(--dimmed);}
+textarea.text-field{resize:vertical;min-height:90px;line-height:1.5;}
+select.text-field{cursor:pointer;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6b80' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 0.85rem center;padding-right:2.2rem;}
+
+.form-group{margin-bottom:0.85rem;}
+.form-group label{display:block;font-size:0.8rem;font-weight:600;letter-spacing:0.06em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:0.4rem;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;}
+@media(max-width:480px){.form-row{grid-template-columns:1fr;}}
+
+.subtotal-row{display:flex;justify-content:space-between;align-items:center;
+  padding:0.75rem 1rem;background:var(--ember-bg);border-top:1px solid var(--ember-border);}
+.subtotal-label{font-size:0.75rem;font-weight:700;letter-spacing:0.1em;color:var(--ember);text-transform:uppercase;}
+.subtotal-val{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:0.05em;color:var(--ember2);}
+
+/* MARGEN */
+.margen-field{padding:0.9rem 1rem;display:flex;align-items:center;gap:0.75rem;}
+.margen-field label{flex:1;font-size:0.84rem;font-weight:500;color:var(--muted);}
+.margen-controls{display:flex;align-items:center;gap:0.45rem;}
+.margen-btn{width:32px;height:32px;border-radius:7px;border:1px solid var(--border);
+  background:rgba(0,0,0,0.3);color:var(--text);font-size:1rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all 0.15s;flex-shrink:0;}
+.margen-btn:hover{border-color:var(--ember);color:var(--ember2);background:var(--ember-bg);}
+.margen-input-wrap{display:flex;align-items:center;background:rgba(0,0,0,0.4);
+  border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+.margen-input-wrap:focus-within{border-color:var(--ember);}
+#margenInput{width:50px;background:transparent;border:none;outline:none;
+  color:#fff;font-family:'Barlow',sans-serif;font-size:0.95rem;font-weight:700;
+  padding:0.5rem 0.3rem 0.5rem 0.65rem;text-align:center;-moz-appearance:textfield;}
+#margenInput::-webkit-inner-spin-button{-webkit-appearance:none;}
+.margen-sym{padding:0 0.6rem 0 0.2rem;font-size:0.82rem;font-weight:700;color:var(--ember2);}
+.slider-row{padding:0.3rem 1rem 0.9rem;}
+input[type="range"]{width:100%;-webkit-appearance:none;height:4px;border-radius:4px;
+  background:var(--border2);outline:none;cursor:pointer;border:none;padding:0;}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;
+  border-radius:50%;background:linear-gradient(135deg,var(--ember2),#a36a00);
+  box-shadow:0 0 8px rgba(212,147,10,0.5);cursor:pointer;}
+.slider-labels{display:flex;justify-content:space-between;margin-top:0.35rem;
+  font-size:0.66rem;color:var(--dimmed);font-weight:500;}
+
+/* RESULTS */
+.results-card{background:var(--card);border:1px solid var(--ember-border);border-radius:16px;
+  overflow:hidden;box-shadow:0 0 40px rgba(212,147,10,0.07);}
+.results-header{background:linear-gradient(135deg,rgba(212,147,10,0.12),rgba(212,147,10,0.03));
+  padding:1.2rem;border-bottom:1px solid var(--ember-border);}
+.results-eyebrow{font-size:0.65rem;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--ember);margin-bottom:0.25rem;}
+.results-price{font-family:'Bebas Neue',sans-serif;font-size:3rem;letter-spacing:0.03em;
+  line-height:1;color:#fff;transition:all 0.3s;}
+.results-price.lit{background:linear-gradient(90deg,var(--ember2),#fff8e0);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.results-note{font-size:0.73rem;color:var(--muted);margin-top:0.3rem;}
+.results-body{padding:0.9rem 1.2rem;}
+.r-row{display:flex;justify-content:space-between;align-items:center;
+  padding:0.45rem 0;border-bottom:1px solid rgba(255,255,255,0.035);font-size:0.84rem;}
+.r-row:last-child{border-bottom:none;}
+.r-label{color:var(--muted);}
+.r-val{font-weight:700;color:var(--text);}
+.r-val.accent{color:var(--ember2);}
+.r-val.green{color:var(--green);}
+.r-val.red{color:var(--red);}
+.r-val.blue{color:var(--blue2);}
+.r-total{display:flex;justify-content:space-between;align-items:center;
+  padding:0.85rem 1.2rem;background:var(--ember-bg);border-top:1px solid var(--ember-border);}
+.r-total-label{font-size:0.75rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--ember);}
+.r-total-val{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;color:var(--ember2);}
+
+/* ACTIONS */
+.actions{display:grid;gap:0.75rem;margin-top:0.75rem;}
+.actions-row{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;}
+.btn{padding:0.9rem 1rem;border-radius:11px;border:none;cursor:pointer;
+  font-family:'Barlow',sans-serif;font-size:0.85rem;font-weight:800;
+  letter-spacing:0.07em;text-transform:uppercase;
+  display:flex;align-items:center;justify-content:center;gap:0.4rem;transition:all 0.2s;
+  -webkit-tap-highlight-color:transparent;}
+.btn:active{transform:scale(0.97);}
+.btn-primary{background:linear-gradient(135deg,var(--ember2) 0%,#a36a00 100%);color:#000;
+  box-shadow:0 4px 18px rgba(212,147,10,0.28);}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 26px rgba(212,147,10,0.4);}
+.btn-secondary{border:1px solid var(--border2);background:rgba(0,0,0,0.2);color:var(--muted);}
+.btn-secondary:hover{border-color:var(--border2);color:var(--text);background:rgba(255,255,255,0.04);}
+.btn-green{background:linear-gradient(135deg,#16a34a,#064e27);color:#fff;
+  box-shadow:0 4px 18px rgba(22,163,74,0.25);}
+.btn-green:hover{transform:translateY(-2px);}
+.btn-full{grid-column:1/-1;}
+
+/* TOGGLE SWITCH */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;
+  padding:0.8rem 1rem;border-bottom:1px solid rgba(255,255,255,0.035);}
+.toggle-label{font-size:0.84rem;font-weight:500;color:var(--muted);}
+.toggle-label span{display:block;font-size:0.7rem;color:var(--dimmed);margin-top:2px;}
+.toggle{position:relative;width:44px;height:24px;flex-shrink:0;}
+.toggle input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;inset:0;background:var(--border2);border-radius:24px;
+  cursor:pointer;transition:0.25s;}
+.toggle-slider:before{content:'';position:absolute;width:18px;height:18px;
+  left:3px;bottom:3px;background:#fff;border-radius:50%;transition:0.25s;}
+.toggle input:checked + .toggle-slider{background:var(--ember);}
+.toggle input:checked + .toggle-slider:before{transform:translateX(20px);}
+
+/* SUMMARY GRID */
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1rem;}
+@media(max-width:480px){.summary-grid{grid-template-columns:1fr;}}
+.summary-item{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:0.9rem;}
+.summary-item-label{font-size:0.7rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:0.3rem;}
+.summary-item-val{font-size:0.95rem;font-weight:600;color:var(--text);line-height:1.4;}
+
+/* TIPS */
+.tips-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.2rem;}
+.tips-title{font-family:'Bebas Neue',sans-serif;font-size:0.95rem;letter-spacing:0.12em;color:#fff;margin-bottom:0.85rem;}
+.tip-item{display:flex;gap:0.55rem;align-items:flex-start;font-size:0.8rem;color:var(--muted);margin-bottom:0.55rem;line-height:1.5;}
+.tip-check{color:var(--ember2);font-weight:800;flex-shrink:0;margin-top:1px;}
+.tip-callout{margin-top:0.9rem;padding:0.85rem 1rem;background:var(--ember-bg);
+  border:1px solid var(--ember-border);border-radius:9px;font-size:0.78rem;font-weight:600;
+  color:var(--ember2);line-height:1.6;}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:200;
+  display:none;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(4px);}
+.modal-overlay.open{display:flex;animation:fadeIn 0.2s ease;}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:18px;
+  width:100%;max-width:480px;max-height:90vh;overflow-y:auto;
+  box-shadow:0 24px 80px rgba(0,0,0,0.6);}
+.modal-header{display:flex;align-items:center;justify-content:space-between;
+  padding:1.2rem 1.4rem;border-bottom:1px solid var(--border);position:sticky;top:0;
+  background:var(--surface);z-index:1;}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:0.1em;color:#fff;}
+.modal-close{background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer;line-height:1;padding:0.2rem;}
+.modal-close:hover{color:var(--text);}
+.modal-body{padding:1.4rem;}
+.modal-saved{font-size:0.75rem;color:var(--green);margin-top:0.6rem;display:none;}
+
+@media(max-width:600px){
+  .input-wrap{width:130px;}
+  .results-price{font-size:2.4rem;}
+  .field-label{font-size:0.8rem;}
+}
+@media(max-width:400px){
+  .header-inner{padding:0.7rem 0.75rem;}
+  .logo-name{font-size:1.4rem;}
+  .page{padding:1rem 0.75rem 5rem;}
+  .input-wrap{width:115px;}
+}
+
+.empresa-display{background:var(--card);border:1px solid var(--ember-border);
+  border-radius:12px;padding:0.85rem 1rem;margin-bottom:1rem;
+  display:flex;align-items:center;justify-content:space-between;gap:0.75rem;}
+.empresa-info{flex:1;min-width:0;}
+.empresa-name{font-weight:700;font-size:0.95rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.empresa-sub{font-size:0.72rem;color:var(--muted);margin-top:2px;}
+.empresa-edit{background:none;border:1px solid var(--border2);color:var(--muted);
+  font-size:0.7rem;font-weight:600;padding:0.3rem 0.65rem;border-radius:6px;
+  cursor:pointer;white-space:nowrap;font-family:'Barlow',sans-serif;text-transform:uppercase;
+  letter-spacing:0.05em;transition:all 0.2s;}
+.empresa-edit:hover{color:var(--ember2);border-color:var(--ember-border);}
+
+.cot-num{font-family:'Bebas Neue',sans-serif;font-size:0.9rem;letter-spacing:0.1em;
+  color:var(--muted);text-align:right;margin-bottom:0.5rem;}
+
+footer{position:relative;z-index:1;text-align:center;padding:1.4rem;
+  border-top:1px solid var(--border);font-size:0.7rem;color:var(--dimmed);letter-spacing:0.05em;}
+footer b{color:var(--ember);}
+
+/* ── BOTÓN AGREGAR MONEDA ── */
+.btn-add-moneda{
+  background:var(--ember-bg);border:1px solid var(--ember-border);
+  color:var(--ember2);font-size:1.3rem;font-weight:700;line-height:1;
+  width:42px;min-width:42px;border-radius:8px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;flex-shrink:0;}
+.btn-add-moneda:hover{background:rgba(212,147,10,0.18);transform:scale(1.06);}
+.moneda-custom-item{
+  display:flex;align-items:center;
+  background:var(--card2);border:1px solid var(--border);border-radius:8px;
+  padding:0.45rem 0.75rem;margin-bottom:0.35rem;font-size:0.85rem;}
+.moneda-custom-item .mc-sym{font-weight:800;color:var(--ember2);margin-right:0.5rem;min-width:32px;}
+.moneda-custom-item .mc-name{color:var(--text);flex:1;}
+.moneda-custom-item .mc-del{
+  background:none;border:none;color:var(--muted);cursor:pointer;
+  font-size:1rem;line-height:1;padding:0.1rem 0.3rem;border-radius:4px;transition:all 0.15s;}
+.moneda-custom-item .mc-del:hover{color:var(--red);background:rgba(239,68,68,0.1);}
+
+.notif{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--card2);border:1px solid var(--border2);border-radius:12px;
+  padding:0.7rem 1.2rem;font-size:0.85rem;font-weight:600;color:var(--text);
+  box-shadow:0 8px 32px rgba(0,0,0,0.4);z-index:300;opacity:0;
+  transition:all 0.3s;pointer-events:none;white-space:nowrap;}
+.notif.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── TEMA BUTTON ── */
+.btn-tema{background:var(--card);border:1px solid var(--border2);
+  color:var(--text);font-size:1rem;width:34px;height:34px;border-radius:8px;
+  cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;}
+.btn-tema:hover{border-color:var(--ember-border);background:var(--ember-bg);}
+
+/* ── TEMA MODAL ── */
+.tema-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-top:0.5rem;}
+.tema-card{border:2px solid var(--border);border-radius:12px;padding:0.85rem 1rem;
+  cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:0.75rem;}
+.tema-card:hover{border-color:var(--border2);transform:translateY(-1px);}
+.tema-card.activo{border-color:var(--ember);box-shadow:0 0 0 3px rgba(212,147,10,0.15);}
+.tema-preview{width:36px;height:36px;border-radius:8px;flex-shrink:0;border:1px solid rgba(255,255,255,0.1);}
+.tema-info-name{font-size:0.88rem;font-weight:700;color:var(--text);line-height:1.2;}
+.tema-info-desc{font-size:0.7rem;color:var(--muted);margin-top:2px;}
+.tema-badge{font-size:0.6rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;
+  padding:0.15rem 0.45rem;border-radius:10px;margin-top:3px;display:inline-block;}
+.tema-badge-print{background:rgba(34,197,94,0.15);border:1px solid rgba(34,197,94,0.3);color:#4ade80;}
+
+/* ── INPUT TEXT COLOR override for light themes ── */
+body.tema-blanco input[type="number"],
+body.tema-ejecutivo input[type="number"],
+body.tema-papel input[type="number"],
+body.tema-azul-claro input[type="number"]{color:#111;}
+body.tema-blanco .text-field,
+body.tema-ejecutivo .text-field,
+body.tema-papel .text-field,
+body.tema-azul-claro .text-field{color:#111;}
+body.tema-blanco select.text-field option,
+body.tema-ejecutivo select.text-field option,
+body.tema-papel select.text-field option,
+body.tema-azul-claro select.text-field option{background:#fff;color:#111;}
+
+/* transition suave al cambiar tema */
+body{transition:background 0.3s,color 0.3s;}
+.card,.modal,.steps-nav,header,.results-card,.summary-item,.tips-card,.empresa-display{transition:background 0.3s,border-color 0.3s;}
+
+/* ══════════════════════════════
+   TEMA 1 — ACERO OSCURO (default)
+   ══════════════════════════════ */
+body.tema-oscuro {
+  --bg:#0e0e10; --surface:#17171c; --card:#1e1e25; --card2:#252530;
+  --border:#2a2a34; --border2:#38384a;
+  --ember:#d4930a; --ember2:#f0a820; --ember3:#ffc84a;
+  --ember-bg:rgba(212,147,10,0.09); --ember-border:rgba(212,147,10,0.25);
+  --green:#22c55e; --green2:#4ade80;
+  --blue:#3b82f6; --blue2:#60a5fa; --red:#ef4444;
+  --text:#e4e4ec; --muted:#6b6b80; --dimmed:#3e3e50;
+}
+body.tema-oscuro .logo-name{color:#fff;}
+body.tema-oscuro .section-title{color:#fff;}
+
+/* ══════════════════════════════
+   TEMA 2 — BLANCO PROFESIONAL (para imprimir)
+   ══════════════════════════════ */
+body.tema-blanco {
+  --bg:#f5f5f5; --surface:#ffffff; --card:#ffffff; --card2:#f0f0f0;
+  --border:#d0d0d8; --border2:#b0b0bc;
+  --ember:#b87200; --ember2:#c8800a; --ember3:#e09010;
+  --ember-bg:rgba(184,114,0,0.07); --ember-border:rgba(184,114,0,0.25);
+  --green:#16a34a; --green2:#15803d;
+  --blue:#1d4ed8; --blue2:#1e40af; --red:#dc2626;
+  --text:#111118; --muted:#4a4a5a; --dimmed:#8a8a9a;
+}
+body.tema-blanco{background:var(--bg);color:var(--text);}
+body.tema-blanco header{background:rgba(245,245,245,0.97);}
+body.tema-blanco .logo-name{color:#111;}
+body.tema-blanco .section-title{color:#111;}
+body.tema-blanco .card{background:#fff;border-color:#d0d0d8;}
+body.tema-blanco .modal{background:#fff;}
+body.tema-blanco .steps-nav{background:#fff;}
+body.tema-blanco .step-tab{color:#666;}
+body.tema-blanco .input-wrap{background:rgba(0,0,0,0.04);}
+body.tema-blanco .text-field{background:rgba(0,0,0,0.04);}
+body.tema-blanco .margen-input-wrap{background:rgba(0,0,0,0.04);}
+body.tema-blanco .r-row{border-bottom-color:rgba(0,0,0,0.07);}
+body.tema-blanco .results-header{background:linear-gradient(135deg,rgba(184,114,0,0.08),rgba(184,114,0,0.02));}
+body.tema-blanco .results-price{color:#111;}
+body.tema-blanco .tips-card{background:#fff;}
+body.tema-blanco .summary-item{background:#fff;}
+body.tema-blanco footer{border-top-color:#d0d0d8;color:#888;}
+body.tema-blanco .modal-header{background:#fff;}
+body.tema-blanco .toggle-slider{background:#ccc;}
+body.tema-blanco .field-row:hover{background:rgba(0,0,0,0.025);}
+
+/* ══════════════════════════════
+   TEMA 3 — AZUL DIAMANTE
+   ══════════════════════════════ */
+body.tema-azul {
+  --bg:#060e1a; --surface:#0a1525; --card:#0f1e33; --card2:#132540;
+  --border:#1a2e48; --border2:#22395c;
+  --ember:#2d8cf0; --ember2:#5ba8f5; --ember3:#90c4ff;
+  --ember-bg:rgba(45,140,240,0.09); --ember-border:rgba(45,140,240,0.28);
+  --green:#22c55e; --green2:#4ade80;
+  --blue:#2d8cf0; --blue2:#5ba8f5; --red:#ef4444;
+  --text:#d8e8f8; --muted:#5a7898; --dimmed:#2a4060;
+}
+body.tema-azul .logo-name{color:#fff;}
+body.tema-azul .section-title{color:#e8f0ff;}
+body.tema-azul .input-sym{background:rgba(45,140,240,0.07);}
+body.tema-azul input[type="range"]::-webkit-slider-thumb{background:linear-gradient(135deg,#5ba8f5,#1a5fa0);}
+body.tema-azul .btn-primary{background:linear-gradient(135deg,#5ba8f5,#1a5fa0);color:#fff;box-shadow:0 4px 18px rgba(45,140,240,0.3);}
+body.tema-azul .btn-primary:hover{box-shadow:0 6px 26px rgba(45,140,240,0.45);}
+body.tema-azul .subtotal-row{background:rgba(45,140,240,0.09);border-top-color:rgba(45,140,240,0.28);}
+body.tema-azul .results-price.lit{background:linear-gradient(90deg,#5ba8f5,#d8e8f8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+/* ══════════════════════════════
+   TEMA 4 — VERDE ESMERALDA
+   ══════════════════════════════ */
+body.tema-verde {
+  --bg:#030f08; --surface:#061510; --card:#0a1f12; --card2:#0d2717;
+  --border:#143520; --border2:#1a4528;
+  --ember:#16a34a; --ember2:#22c55e; --ember3:#4ade80;
+  --ember-bg:rgba(22,163,74,0.09); --ember-border:rgba(22,163,74,0.28);
+  --green:#22c55e; --green2:#4ade80;
+  --blue:#3b82f6; --blue2:#60a5fa; --red:#ef4444;
+  --text:#d0f0e0; --muted:#3a7050; --dimmed:#1a3828;
+}
+body.tema-verde .logo-name{color:#fff;}
+body.tema-verde .section-title{color:#d0f0e0;}
+body.tema-verde .input-sym{background:rgba(22,163,74,0.07);}
+body.tema-verde input[type="range"]::-webkit-slider-thumb{background:linear-gradient(135deg,#22c55e,#065f2c);}
+body.tema-verde .btn-primary{background:linear-gradient(135deg,#22c55e,#065f2c);color:#000;box-shadow:0 4px 18px rgba(22,163,74,0.3);}
+body.tema-verde .btn-primary:hover{box-shadow:0 6px 26px rgba(22,163,74,0.45);}
+body.tema-verde .subtotal-row{background:rgba(22,163,74,0.09);border-top-color:rgba(22,163,74,0.28);}
+body.tema-verde .results-price.lit{background:linear-gradient(90deg,#22c55e,#d0f0e0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+/* ══════════════════════════════
+   TEMA 5 — EJECUTIVO GRIS (para imprimir)
+   ══════════════════════════════ */
+body.tema-ejecutivo {
+  --bg:#f8f8f9; --surface:#ffffff; --card:#ffffff; --card2:#ededf0;
+  --border:#c8c8d0; --border2:#a0a0b0;
+  --ember:#374151; --ember2:#1f2937; --ember3:#111827;
+  --ember-bg:rgba(55,65,81,0.07); --ember-border:rgba(55,65,81,0.2);
+  --green:#16a34a; --green2:#15803d;
+  --blue:#2563eb; --blue2:#1d4ed8; --red:#dc2626;
+  --text:#111827; --muted:#4b5563; --dimmed:#9ca3af;
+}
+body.tema-ejecutivo{background:var(--bg);color:var(--text);}
+body.tema-ejecutivo header{background:rgba(248,248,249,0.97);}
+body.tema-ejecutivo .logo-name{color:#111;}
+body.tema-ejecutivo .section-title{color:#111;}
+body.tema-ejecutivo .card{background:#fff;border-color:#c8c8d0;}
+body.tema-ejecutivo .modal{background:#fff;}
+body.tema-ejecutivo .steps-nav{background:#fff;}
+body.tema-ejecutivo .step-tab{color:#666;}
+body.tema-ejecutivo .input-wrap{background:rgba(0,0,0,0.04);}
+body.tema-ejecutivo .text-field{background:rgba(0,0,0,0.04);}
+body.tema-ejecutivo .margen-input-wrap{background:rgba(0,0,0,0.04);}
+body.tema-ejecutivo .r-row{border-bottom-color:rgba(0,0,0,0.07);}
+body.tema-ejecutivo .results-header{background:linear-gradient(135deg,rgba(55,65,81,0.07),rgba(55,65,81,0.02));}
+body.tema-ejecutivo .results-price{color:#111;}
+body.tema-ejecutivo .results-price.lit{background:none;-webkit-text-fill-color:#111;color:#111;}
+body.tema-ejecutivo .btn-primary{background:linear-gradient(135deg,#374151,#111827);color:#fff;box-shadow:0 4px 14px rgba(55,65,81,0.25);}
+body.tema-ejecutivo .subtotal-row{background:rgba(55,65,81,0.05);border-top-color:rgba(55,65,81,0.2);}
+body.tema-ejecutivo .tips-card,.tema-ejecutivo .summary-item{background:#fff;}
+body.tema-ejecutivo footer{border-top-color:#c8c8d0;color:#888;}
+body.tema-ejecutivo .modal-header{background:#fff;}
+body.tema-ejecutivo .toggle-slider{background:#ccc;}
+body.tema-ejecutivo .field-row:hover{background:rgba(0,0,0,0.025);}
+
+/* ══════════════════════════════
+   TEMA 6 — PAPEL KRAFT (para imprimir, cálido)
+   ══════════════════════════════ */
+body.tema-papel {
+  --bg:#faf6f0; --surface:#fff9f2; --card:#fff9f2; --card2:#f0e8dc;
+  --border:#d8c8b0; --border2:#b8a088;
+  --ember:#8b4513; --ember2:#a0522d; --ember3:#cd853f;
+  --ember-bg:rgba(139,69,19,0.07); --ember-border:rgba(139,69,19,0.22);
+  --green:#2d6a1a; --green2:#3a8020;
+  --blue:#1a4a8a; --blue2:#2255a0; --red:#c0392b;
+  --text:#2c1a0e; --muted:#6b4c30; --dimmed:#a08060;
+}
+body.tema-papel{background:var(--bg);color:var(--text);}
+body.tema-papel header{background:rgba(250,246,240,0.97);}
+body.tema-papel .logo-name{color:#2c1a0e;}
+body.tema-papel .section-title{color:#2c1a0e;}
+body.tema-papel .card{background:#fff9f2;border-color:#d8c8b0;}
+body.tema-papel .modal{background:#fff9f2;}
+body.tema-papel .steps-nav{background:#fff9f2;}
+body.tema-papel .step-tab{color:#6b4c30;}
+body.tema-papel .input-wrap{background:rgba(44,26,14,0.04);}
+body.tema-papel .text-field{background:rgba(44,26,14,0.04);}
+body.tema-papel .margen-input-wrap{background:rgba(44,26,14,0.04);}
+body.tema-papel .r-row{border-bottom-color:rgba(44,26,14,0.08);}
+body.tema-papel .results-header{background:linear-gradient(135deg,rgba(139,69,19,0.08),rgba(139,69,19,0.02));}
+body.tema-papel .results-price{color:#2c1a0e;}
+body.tema-papel .results-price.lit{background:none;-webkit-text-fill-color:#8b4513;color:#8b4513;}
+body.tema-papel .btn-primary{background:linear-gradient(135deg,#a0522d,#5c2a0a);color:#fff;box-shadow:0 4px 14px rgba(139,69,19,0.28);}
+body.tema-papel input[type="range"]::-webkit-slider-thumb{background:linear-gradient(135deg,#a0522d,#5c2a0a);}
+body.tema-papel .subtotal-row{background:rgba(139,69,19,0.07);border-top-color:rgba(139,69,19,0.22);}
+body.tema-papel footer{border-top-color:#d8c8b0;color:#a08060;}
+body.tema-papel .modal-header{background:#fff9f2;}
+body.tema-papel .toggle-slider{background:#d8c8b0;}
+body.tema-papel .tips-card,.tema-papel .summary-item{background:#fff9f2;}
+body.tema-papel .field-row:hover{background:rgba(44,26,14,0.03);}
+
+/* ══════════════════════════════
+   TEMA 7 — MEDIANOCHE ROJO
+   ══════════════════════════════ */
+body.tema-rojo {
+  --bg:#0e0808; --surface:#180e0e; --card:#221212; --card2:#2a1515;
+  --border:#3a1e1e; --border2:#4a2525;
+  --ember:#dc2626; --ember2:#ef4444; --ember3:#fca5a5;
+  --ember-bg:rgba(220,38,38,0.09); --ember-border:rgba(220,38,38,0.28);
+  --green:#22c55e; --green2:#4ade80;
+  --blue:#3b82f6; --blue2:#60a5fa; --red:#ef4444;
+  --text:#f0d8d8; --muted:#785858; --dimmed:#3a2020;
+}
+body.tema-rojo .logo-name{color:#fff;}
+body.tema-rojo .section-title{color:#f0d8d8;}
+body.tema-rojo .input-sym{background:rgba(220,38,38,0.07);}
+body.tema-rojo input[type="range"]::-webkit-slider-thumb{background:linear-gradient(135deg,#ef4444,#7f1d1d);}
+body.tema-rojo .btn-primary{background:linear-gradient(135deg,#ef4444,#7f1d1d);color:#fff;box-shadow:0 4px 18px rgba(220,38,38,0.3);}
+body.tema-rojo .btn-primary:hover{box-shadow:0 6px 26px rgba(220,38,38,0.45);}
+body.tema-rojo .subtotal-row{background:rgba(220,38,38,0.09);border-top-color:rgba(220,38,38,0.28);}
+body.tema-rojo .results-price.lit{background:linear-gradient(90deg,#ef4444,#f0d8d8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo-row">
+      <div class="logo-mark">&#9874;&#65039;</div>
+      <div>
+        <div class="logo-name">MQE Calculator</div>
+        <div class="logo-tagline">Herrería Profesional</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="version-tag">Pro v3.3</span>
+      <button class="btn-tema" onclick="abrirTemas()" title="Cambiar tema">&#127912;</button>
+      <button class="btn-empresa" onclick="abrirEmpresa()">Mi Empresa</button>
+    </div>
+  </div>
+</header>
+
+<nav class="steps-nav">
+  <div class="steps-inner">
+    <div class="step-tab active" id="tab-1" onclick="goStep(1)"><div class="step-num">1</div>Cliente</div>
+    <div class="step-tab" id="tab-2" onclick="goStep(2)"><div class="step-num">2</div>Trabajo</div>
+    <div class="step-tab" id="tab-3" onclick="goStep(3)"><div class="step-num">3</div>Costos</div>
+    <div class="step-tab" id="tab-4" onclick="goStep(4)"><div class="step-num">4</div>Margen</div>
+    <div class="step-tab" id="tab-5" onclick="goStep(5)"><div class="step-num">5</div>Resumen</div>
+  </div>
+</nav>
+
+<div class="page">
+
+<!-- STEP 1: CLIENTE -->
+<div class="step-panel active" id="panel-1">
+  <div id="empresa-display-1"></div>
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">&#128100;</div>
+      <div>
+        <div class="section-title">Datos del Cliente</div>
+        <div class="section-sub">A quién vas a cotizar</div>
+      </div>
+    </div>
+    <div class="card" style="padding:1rem;">
+      <div class="cot-num">Cotización N.° <span id="cotNumDisplay">001</span></div>
+      <div class="form-group">
+        <label>Nombre completo</label>
+        <input type="text" class="text-field" id="clienteNombre" placeholder="Ej: Carlos Herrera">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Teléfono / WhatsApp</label>
+          <input type="tel" class="text-field" id="clienteTel" placeholder="+57 300 000 0000">
+        </div>
+        <div class="form-group">
+          <label>Ciudad</label>
+          <input type="text" class="text-field" id="clienteCiudad" placeholder="Barranquilla">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Dirección de la obra</label>
+        <input type="text" class="text-field" id="clienteDireccion" placeholder="Calle, barrio, referencia...">
+      </div>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-primary" onclick="goStep(2)">Siguiente: Descripción del Trabajo &#8594;</button>
+  </div>
+  <div class="tips-card" style="margin-top:1rem;">
+    <div class="tips-title">CÓMO USAR MQE CALCULATOR PRO</div>
+    <div class="tip-item"><span class="tip-check">&#10003;</span><span>Configura tu empresa una sola vez — botón "Mi Empresa" arriba.</span></div>
+    <div class="tip-item"><span class="tip-check">&#10003;</span><span>Completa los 5 pasos para generar una cotización profesional en PDF.</span></div>
+    <div class="tip-item"><span class="tip-check">&#10003;</span><span>La ganancia NUNCA aparece en la cotización del cliente.</span></div>
+    <div class="tip-item"><span class="tip-check">&#10003;</span><span>IVA y descuento opcionales — sólo se muestran si los activas.</span></div>
+    <div class="tip-item"><span class="tip-check">&#10003;</span><span>Envía directo por WhatsApp con un solo clic.</span></div>
+    <div class="tip-callout">Nunca cotices sin calcular. Un trabajo mal cotizado es dinero regalado.</div>
+  </div>
+</div>
+
+<!-- STEP 2: TRABAJO -->
+<div class="step-panel" id="panel-2">
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">&#128295;</div>
+      <div>
+        <div class="section-title">Descripción del Servicio</div>
+        <div class="section-sub">Qué vas a fabricar o instalar</div>
+      </div>
+    </div>
+    <div class="card" style="padding:1rem;">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Tipo de trabajo</label>
+          <select class="text-field" id="tipoTrabajo">
+            <option value="">Seleccionar...</option>
+            <option>Portón batiente</option>
+            <option>Portón corredizo</option>
+            <option>Reja de ventana</option>
+            <option>Reja de seguridad</option>
+            <option>Puerta metálica</option>
+            <option>Escalera metálica</option>
+            <option>Baranda / pasamanos</option>
+            <option>Estructura metálica</option>
+            <option>Techo metálico</option>
+            <option>Automatización de portón</option>
+            <option>Mueble metálico</option>
+            <option>Otro trabajo personalizado</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Plazo de entrega</label>
+          <select class="text-field" id="plazoEntrega">
+            <option value="">Seleccionar...</option>
+            <option>1-3 días hábiles</option>
+            <option>3-5 días hábiles</option>
+            <option>1 semana</option>
+            <option>2 semanas</option>
+            <option>3 semanas</option>
+            <option>1 mes</option>
+            <option>A convenir</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Ancho</label>
+          <input type="text" class="text-field" id="medAncho" placeholder="Ej: 3.20 m">
+        </div>
+        <div class="form-group">
+          <label>Alto</label>
+          <input type="text" class="text-field" id="medAlto" placeholder="Ej: 2.10 m">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Otras medidas / cantidad</label>
+        <input type="text" class="text-field" id="medOtras" placeholder="Profundidad, cantidad de panos, unidades...">
+      </div>
+      <div class="form-group">
+        <label>Descripción detallada</label>
+        <textarea class="text-field" id="descripcion" rows="4"
+          placeholder="Materiales, acabado, color, tipo de instalación, condiciones especiales..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Forma de pago</label>
+        <select class="text-field" id="formaPago">
+          <option value="">Seleccionar...</option>
+          <option>50% anticipo, 50% contra entrega</option>
+          <option>30% anticipo, 70% contra entrega</option>
+          <option>100% anticipo</option>
+          <option>100% contra entrega</option>
+          <option>Pago en cuotas (a convenir)</option>
+          <option>A convenir</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="actions">
+    <div class="actions-row">
+      <button class="btn btn-secondary" onclick="goStep(1)">&#8592; Anterior</button>
+      <button class="btn btn-primary" onclick="goStep(3)">Siguiente: Costos &#8594;</button>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 3: COSTOS -->
+<div class="step-panel" id="panel-3">
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">$</div>
+      <span class="section-title">Costos de Material</span>
+    </div>
+    <div class="card">
+      <div class="field-row"><span class="field-label">Tubos / Metal / Lámina</span><div class="input-wrap"><span class="input-sym">$</span><input type="number" id="tubos" min="0" step="100" placeholder="0" oninput="liveCalc()"></div></div>
+      <div class="field-row"><span class="field-label">Madera (si aplica)</span><div class="input-wrap"><span class="input-sym">$</span><input type="number" id="madera" min="0" step="100" placeholder="0" oninput="liveCalc()"></div></div>
+      <div class="field-row"><span class="field-label">Accesorios y herrajes</span><div class="input-wrap"><span class="input-sym">$</span><input type="number" id="accesorios" min="0" step="100" placeholder="0" oninput="liveCalc()"></div></div>
+      <div class="field-row"><span class="field-label">Pintura y acabados</span><div class="input-wrap"><span class="input-sym">$</span><input type="number" id="pintura" min="0" step="100" placeholder="0" oninput="liveCalc()"></div></div>
+      <div class="field-row"><span class="field-label">Otros materiales</span><div class="input-wrap"><span class="input-sym">$</span><input type="number" id="otrosMat" min="0" step="100" placeholder="0" oninput="liveCalc()"></div></div>
+      <div class="subtotal-row"><span class="subtotal-label">Subtotal Materiales</span><span class="subtotal-val" id="subtMat">$0.00</span></div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">&#128295;</div>
+      <span class="section-title">Mano de Obra</span>
+    </div>
+    <div class="card">
+      <div class="field-row"><span class="field-label">Horas estimadas</span><div class="input-wrap"><input type="number" id="horas" min="0" step="0.5" placeholder="0" oninput="liveCalc()" style="padding-left:0.85rem;"></div></div>
+      <div class="field-row"><span class="field-label">Valor por hora</span><div class="input-wrap"><span class="input-sym">$</span><input type="number" id="valorHora" min="0" step="500" placeholder="0" oninput="liveCalc()"></div></div>
+      <div class="subtotal-row"><span class="subtotal-label">Total Mano de Obra</span><span class="subtotal-val" id="subtMO">$0.00</span></div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">&#128666;</div>
+      <span class="section-title">Costos Adicionales</span>
+    </div>
+    <div class="card">
+      <div class="field-row"><span class="field-label">Transporte</span><div class="input-wrap"><span class="input-sym">$</span><input type="number" id="transporte" min="0" step="500" placeholder="0" oninput="liveCalc()"></div></div>
+      <div class="field-row"><span class="field-label">Instalación en obra</span><div class="input-wrap"><span class="input-sym">$</span><input type="number" id="instalacion" min="0" step="500" placeholder="0" oninput="liveCalc()"></div></div>
+      <div class="field-row"><span class="field-label">Energía (luz / gas)</span><div class="input-wrap"><span class="input-sym">$</span><input type="number" id="energia" min="0" step="100" placeholder="0" oninput="liveCalc()"></div></div>
+      <div class="field-row"><span class="field-label">Desgaste herramientas</span><div class="input-wrap"><span class="input-sym">$</span><input type="number" id="herramientas" min="0" step="100" placeholder="0" oninput="liveCalc()"></div></div>
+      <div class="field-row"><span class="field-label">Otros gastos</span><div class="input-wrap"><span class="input-sym">$</span><input type="number" id="otrosExtra" min="0" step="100" placeholder="0" oninput="liveCalc()"></div></div>
+      <div class="subtotal-row"><span class="subtotal-label">Total Costos Extra</span><span class="subtotal-val" id="subtExtra">$0.00</span></div>
+    </div>
+  </div>
+  <div class="actions">
+    <div class="actions-row">
+      <button class="btn btn-secondary" onclick="goStep(2)">&#8592; Anterior</button>
+      <button class="btn btn-primary" onclick="goStep(4)">Siguiente: Margen &#8594;</button>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 4: MARGEN + IVA + DESCUENTO + OPCIONES -->
+<div class="step-panel" id="panel-4">
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">%</div>
+      <span class="section-title">Margen de Ganancia</span>
+    </div>
+    <div class="card">
+      <div class="margen-field">
+        <label>Margen deseado</label>
+        <div class="margen-controls">
+          <button class="margen-btn" onclick="adjustMargen(-5)">&#8722;</button>
+          <div class="margen-input-wrap">
+            <input type="number" id="margenInput" min="0" max="200" value="40" oninput="syncSlider();liveCalc()">
+            <span class="margen-sym">%</span>
+          </div>
+          <button class="margen-btn" onclick="adjustMargen(5)">+</button>
+        </div>
+      </div>
+      <div class="slider-row">
+        <input type="range" id="margenSlider" min="0" max="100" value="40" oninput="syncInput();liveCalc()">
+        <div class="slider-labels"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IVA -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">&#128197;</div>
+      <span class="section-title">IVA / Impuesto</span>
+    </div>
+    <div class="card">
+      <div class="toggle-row">
+        <div class="toggle-label">Aplicar IVA al precio final
+          <span>Se mostrará en la cotización del cliente</span>
+        </div>
+        <label class="toggle"><input type="checkbox" id="ivaActivo" onchange="liveCalc()"><span class="toggle-slider"></span></label>
+      </div>
+      <div class="field-row" id="ivaRow" style="display:none;">
+        <span class="field-label">Porcentaje de IVA<small>Colombia 19% · México 16% · Argentina 21% · Chile 19% · Ecuador 12%</small></span>
+        <div class="input-wrap"><input type="number" id="ivaPct" min="0" max="50" value="19" placeholder="19" oninput="liveCalc()"><span style="padding:0 0.6rem;color:var(--ember2);font-weight:700;font-size:0.85rem;">%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DESCUENTO -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">&#127991;</div>
+      <span class="section-title">Descuento al Cliente</span>
+    </div>
+    <div class="card">
+      <div class="toggle-row">
+        <div class="toggle-label">Aplicar descuento
+          <span>Se mostrará como descuento en la cotización</span>
+        </div>
+        <label class="toggle"><input type="checkbox" id="descActivo" onchange="liveCalc()"><span class="toggle-slider"></span></label>
+      </div>
+      <div class="field-row" id="descRow" style="display:none;">
+        <span class="field-label">Porcentaje de descuento</span>
+        <div class="input-wrap"><input type="number" id="descPct" min="0" max="100" value="5" placeholder="5" oninput="liveCalc()"><span style="padding:0 0.6rem;color:var(--ember2);font-weight:700;font-size:0.85rem;">%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPCIONES PDF -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">&#128196;</div>
+      <span class="section-title">Opciones de Cotización</span>
+    </div>
+    <div class="card">
+      <div class="toggle-row">
+        <div class="toggle-label">Mostrar desglose detallado de costos
+          <span>Materiales, mano de obra y adicionales por separado</span>
+        </div>
+        <label class="toggle"><input type="checkbox" id="mostrarDesglose" checked><span class="toggle-slider"></span></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTADOS -->
+  <div class="section" style="margin-top:0.5rem;">
+    <div class="results-card">
+      <div class="results-header">
+        <div class="results-eyebrow">Precio a Cobrar al Cliente</div>
+        <div class="results-price" id="precioDisplay">$0.00</div>
+        <div class="results-note" id="resultsNote">Completa los costos para ver el total</div>
+      </div>
+      <div class="results-body">
+        <div class="r-row"><span class="r-label">Materiales</span><span class="r-val accent" id="rMat">$0.00</span></div>
+        <div class="r-row"><span class="r-label">Mano de obra</span><span class="r-val accent" id="rMO">$0.00</span></div>
+        <div class="r-row"><span class="r-label">Extras</span><span class="r-val accent" id="rExtra">$0.00</span></div>
+        <div class="r-row"><span class="r-label">Costo total</span><span class="r-val" id="rCosto">$0.00</span></div>
+        <div class="r-row"><span class="r-label">Tu ganancia (<span id="rMargenPct">40</span>%)</span><span class="r-val green" id="rGanancia">$0.00</span></div>
+        <div class="r-row" id="rDescRow" style="display:none;"><span class="r-label" id="rDescLabel">Descuento (5%)</span><span class="r-val red" id="rDesc">-$0.00</span></div>
+        <div class="r-row"><span class="r-label">Subtotal al cliente</span><span class="r-val" id="rSubtotal">$0.00</span></div>
+        <div class="r-row" id="rIvaRow" style="display:none;"><span class="r-label" id="rIvaLabel">IVA (19%)</span><span class="r-val blue" id="rIva">$0.00</span></div>
+      </div>
+      <div class="r-total"><span class="r-total-label">Total Final</span><span class="r-total-val" id="rTotal">$0.00</span></div>
+    </div>
+  </div>
+
+  <div class="actions" style="margin-top:0.75rem;">
+    <div class="actions-row">
+      <button class="btn btn-secondary" onclick="goStep(3)">&#8592; Anterior</button>
+      <button class="btn btn-primary" onclick="goResumen()">Ver Resumen &#8594;</button>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 5: RESUMEN -->
+<div class="step-panel" id="panel-5">
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">&#128203;</div>
+      <div>
+        <div class="section-title">Resumen Final</div>
+        <div class="section-sub">Revisa antes de generar la cotización</div>
+      </div>
+    </div>
+    <div id="resumenContenido"></div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-primary btn-full" onclick="generarPDF()">Generar Cotización PDF</button>
+    <button class="btn btn-green btn-full" onclick="enviarWhatsApp()">Enviar por WhatsApp</button>
+    <div class="actions-row">
+      <button class="btn btn-secondary" onclick="goStep(4)">&#8592; Editar</button>
+      <button class="btn btn-secondary" onclick="reiniciar()" style="color:var(--red);border-color:rgba(239,68,68,0.3);">Nueva cotización</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /page -->
+
+<!-- MODAL TEMAS -->
+<div class="modal-overlay" id="modalTemas">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-header">
+      <span class="modal-title">&#127912; Personalizar Tema</span>
+      <button class="modal-close" onclick="cerrarTemas()">&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:1rem;">Elige el tema visual de la app. Los temas claros consumen mucho menos tinta al imprimir.</p>
+      <div class="tema-grid" id="temaGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EMPRESA -->
+<div class="modal-overlay" id="modalEmpresa">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Datos de Mi Empresa</span>
+      <button class="modal-close" onclick="cerrarEmpresa()">&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Nombre de la empresa / taller</label>
+        <input type="text" class="text-field" id="empNombre" placeholder="Herrería MQE">
+      </div>
+      <div class="form-group">
+        <label>Tipo de identificación fiscal</label>
+        <select class="text-field" id="empTipoId">
+          <option value="NIT">NIT (Colombia)</option>
+          <option value="RUC">RUC (Ecuador / Perú)</option>
+          <option value="RFC">RFC (México)</option>
+          <option value="CUIT">CUIT (Argentina)</option>
+          <option value="RUT">RUT (Chile)</option>
+          <option value="RIF">RIF (Venezuela)</option>
+          <option value="RTN">RTN (Honduras)</option>
+          <option value="NRC">NRC (El Salvador)</option>
+          <option value="RTU">RTU (Guatemala)</option>
+          <option value="RUC-PAN">RUC (Panamá)</option>
+          <option value="Otro">Otro</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Número de identificación</label>
+        <input type="text" class="text-field" id="empId" placeholder="900.123.456-7">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Teléfono</label>
+          <input type="tel" class="text-field" id="empTel" placeholder="+57 300 000 0000">
+        </div>
+        <div class="form-group">
+          <label>Ciudad</label>
+          <input type="text" class="text-field" id="empCiudad" placeholder="Barranquilla">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Dirección</label>
+        <input type="text" class="text-field" id="empDireccion" placeholder="Calle, barrio...">
+      </div>
+      <div class="form-group">
+        <label>Email (opcional)</label>
+        <input type="email" class="text-field" id="empEmail" placeholder="correo@empresa.com">
+      </div>
+      <div class="form-group">
+        <label>Moneda</label>
+        <div style="display:flex;gap:0.5rem;align-items:stretch;">
+          <select class="text-field" id="empMoneda" style="flex:1;" onchange="onMonedaChange()">
+          </select>
+          <button type="button" class="btn-add-moneda" onclick="abrirNuevaMoneda()" title="Agregar moneda personalizada">+</button>
+        </div>
+        <div id="monedaListaCustom" style="margin-top:0.5rem;display:none;">
+          <div style="font-size:0.7rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:0.4rem;">Monedas personalizadas</div>
+          <div id="monedaCustomItems"></div>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;margin-top:0.5rem;" onclick="guardarEmpresa()">
+        Guardar datos
+      </button>
+      <div class="modal-saved" id="empSavedMsg">Datos guardados correctamente</div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NUEVA MONEDA -->
+<div class="modal-overlay" id="modalNuevaMoneda">
+  <div class="modal" style="max-width:360px;">
+    <div class="modal-header">
+      <span class="modal-title">&#128176; Nueva Moneda</span>
+      <button class="modal-close" onclick="cerrarNuevaMoneda()">&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:1rem;">Agrega cualquier moneda o símbolo personalizado que uses en tus cotizaciones.</p>
+      <div class="form-group">
+        <label>Símbolo <span style="font-weight:400;text-transform:none;letter-spacing:0;">(lo que aparece antes del número)</span></label>
+        <input type="text" class="text-field" id="nuevaMonedaSym" placeholder="Ej: Q, Lps, Bs.F, CLP$" maxlength="6" oninput="previsualizarMoneda()">
+      </div>
+      <div class="form-group">
+        <label>Nombre de la moneda</label>
+        <input type="text" class="text-field" id="nuevaMonedaNombre" placeholder="Ej: Quetzales, Lempiras" maxlength="30">
+      </div>
+      <div id="monedaPreview" style="display:none;background:var(--card2);border:1px solid var(--ember-border);border-radius:8px;padding:0.65rem 1rem;margin-bottom:1rem;font-size:0.9rem;color:var(--text);">
+        Vista previa: <strong id="monedaPreviewVal" style="color:var(--ember2);">Q1.250.000,00</strong>
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="guardarNuevaMoneda()">
+        Agregar moneda
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="notif" id="notif"></div>
+
+<footer>MQE Calculator Pro &nbsp;•&nbsp; Herrería &amp; Forja Profesional &nbsp;•&nbsp; Hecho con <b>&#9825;</b> para el gremio</footer>
+
+<script>
+// ══════════════════════════════════════
+// SISTEMA DE TEMAS — MQE v3.3
+// ══════════════════════════════════════
+const TEMAS = [
+  { id:'tema-oscuro',    nombre:'Acero Oscuro',    desc:'Tema original MQE',          colores:['#0e0e10','#d4930a','#f0a820'], print:false },
+  { id:'tema-azul',      nombre:'Azul Diamante',   desc:'Elegante y profesional',     colores:['#060e1a','#2d8cf0','#5ba8f5'], print:false },
+  { id:'tema-verde',     nombre:'Verde Esmeralda', desc:'Fresco y moderno',           colores:['#030f08','#16a34a','#22c55e'], print:false },
+  { id:'tema-rojo',      nombre:'Medianoche Rojo', desc:'Intenso y audaz',            colores:['#0e0808','#dc2626','#ef4444'], print:false },
+  { id:'tema-blanco',    nombre:'Blanco Pro',      desc:'Ideal para imprimir',        colores:['#f5f5f5','#b87200','#c8800a'], print:true  },
+  { id:'tema-ejecutivo', nombre:'Ejecutivo Gris',  desc:'Corporativo, ahorra tinta',  colores:['#f8f8f9','#374151','#1f2937'], print:true  },
+  { id:'tema-papel',     nombre:'Papel Kraft',     desc:'Cálido, ahorra tinta',       colores:['#faf6f0','#8b4513','#a0522d'], print:true  }
+];
+
+let temaActivo = localStorage.getItem('mqe_tema') || 'tema-oscuro';
+
+function aplicarTema(id) {
+  TEMAS.forEach(t => document.body.classList.remove(t.id));
+  document.body.classList.add(id);
+  temaActivo = id;
+  localStorage.setItem('mqe_tema', id);
+  document.querySelectorAll('.tema-card').forEach(c => {
+    c.classList.toggle('activo', c.dataset.tema === id);
+  });
+}
+
+function renderTemaGrid() {
+  const grid = document.getElementById('temaGrid');
+  if (!grid) return;
+  grid.innerHTML = TEMAS.map(t => {
+    const [bg, c1, c2] = t.colores;
+    const preview = `background:linear-gradient(135deg,${bg} 55%,${c1} 55%);border:2px solid ${c2};`;
+    const badge = t.print ? `<span class="tema-badge tema-badge-print">Para imprimir</span>` : '';
+    return `<div class="tema-card${temaActivo === t.id ? ' activo' : ''}" data-tema="${t.id}" onclick="aplicarTema('${t.id}')">
+      <div class="tema-preview" style="${preview}"></div>
+      <div>
+        <div class="tema-info-name">${t.nombre}</div>
+        <div class="tema-info-desc">${t.desc}</div>
+        ${badge}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function abrirTemas() {
+  renderTemaGrid();
+  document.getElementById('modalTemas').classList.add('open');
+}
+function cerrarTemas() {
+  document.getElementById('modalTemas').classList.remove('open');
+}
+
+// ── STATE ──
+let currentStep = 1;
+
+// ── MONEDA ──
+// ══════════════════════════════════════
+// SISTEMA DE MONEDAS PERSONALIZADAS
+// ══════════════════════════════════════
+
+// Monedas base (siempre disponibles)
+const MONEDAS_BASE = [
+  { sym: '$',    nombre: 'Pesos (COP / MXN / ARS)' },
+  { sym: '$',    nombre: 'Pesos chilenos (CLP)' },
+  { sym: 'S/',   nombre: 'Soles peruanos' },
+  { sym: 'USD',  nombre: 'Dólares' },
+  { sym: 'EUR',  nombre: 'Euros' },
+  { sym: 'Bs.',  nombre: 'Bolívares' },
+  { sym: 'Q',    nombre: 'Quetzales (Guatemala)' },
+  { sym: 'Lps',  nombre: 'Lempiras (Honduras)' },
+  { sym: 'C$',   nombre: 'Córdobas (Nicaragua)' },
+  { sym: '₡',    nombre: 'Colones (Costa Rica)' },
+  { sym: 'B/.',  nombre: 'Balboas (Panamá)' },
+  { sym: 'RD$',  nombre: 'Pesos dominicanos' },
+];
+
+function getMonedaCustom() {
+  try { return JSON.parse(localStorage.getItem('mqe_monedas_custom') || '[]'); }
+  catch(e) { return []; }
+}
+function saveMonedaCustom(arr) {
+  localStorage.setItem('mqe_monedas_custom', JSON.stringify(arr));
+}
+
+// Llena el select con base + custom
+function renderMonedaSelect(valorActual) {
+  const sel = document.getElementById('empMoneda');
+  if (!sel) return;
+  const custom = getMonedaCustom();
+  const todas = [...MONEDAS_BASE, ...custom];
+  sel.innerHTML = todas.map(m =>
+    `<option value="${m.sym}">${m.sym} — ${m.nombre}</option>`
+  ).join('');
+  // Restaurar valor guardado si existe
+  if (valorActual) sel.value = valorActual;
+  else if (sel.options.length > 0) sel.selectedIndex = 0;
+}
+
+// Renderiza la lista de monedas custom en el modal empresa
+function renderMonedaCustomList() {
+  const custom = getMonedaCustom();
+  const wrap   = document.getElementById('monedaListaCustom');
+  const items  = document.getElementById('monedaCustomItems');
+  if (!wrap || !items) return;
+  if (custom.length === 0) {
+    wrap.style.display = 'none';
+    return;
+  }
+  wrap.style.display = 'block';
+  items.innerHTML = custom.map((m, i) =>
+    `<div class="moneda-custom-item">
+      <span class="mc-sym">${m.sym}</span>
+      <span class="mc-name">${m.nombre}</span>
+      <button class="mc-del" onclick="eliminarMonedaCustom(${i})" title="Eliminar">&#10005;</button>
+    </div>`
+  ).join('');
+}
+
+function eliminarMonedaCustom(idx) {
+  const custom = getMonedaCustom();
+  custom.splice(idx, 1);
+  saveMonedaCustom(custom);
+  const emp = getEmpresa();
+  renderMonedaSelect(emp.moneda);
+  renderMonedaCustomList();
+  showNotif('Moneda eliminada');
+}
+
+function onMonedaChange() { /* trigger inmediato si se necesita */ }
+
+// Modal nueva moneda
+function abrirNuevaMoneda() {
+  document.getElementById('nuevaMonedaSym').value = '';
+  document.getElementById('nuevaMonedaNombre').value = '';
+  document.getElementById('monedaPreview').style.display = 'none';
+  document.getElementById('modalNuevaMoneda').classList.add('open');
+}
+function cerrarNuevaMoneda() {
+  document.getElementById('modalNuevaMoneda').classList.remove('open');
+}
+function previsualizarMoneda() {
+  const sym = document.getElementById('nuevaMonedaSym').value.trim();
+  const prev = document.getElementById('monedaPreview');
+  const val  = document.getElementById('monedaPreviewVal');
+  if (sym) {
+    prev.style.display = 'block';
+    val.textContent = sym + '1.250.000,00';
+  } else {
+    prev.style.display = 'none';
+  }
+}
+function guardarNuevaMoneda() {
+  const sym    = document.getElementById('nuevaMonedaSym').value.trim();
+  const nombre = document.getElementById('nuevaMonedaNombre').value.trim();
+  if (!sym) { showNotif('Ingresa el símbolo de la moneda'); return; }
+  if (!nombre) { showNotif('Ingresa el nombre de la moneda'); return; }
+  const custom = getMonedaCustom();
+  // Evitar duplicados exactos
+  if (custom.some(m => m.sym === sym && m.nombre === nombre)) {
+    showNotif('Esa moneda ya existe'); return;
+  }
+  custom.push({ sym, nombre });
+  saveMonedaCustom(custom);
+  const emp = getEmpresa();
+  renderMonedaSelect(sym); // seleccionar la recién creada
+  renderMonedaCustomList();
+  cerrarNuevaMoneda();
+  showNotif('Moneda "' + sym + '" agregada');
+}
+
+function getMoneda() {
+  const emp = getEmpresa();
+  return emp.moneda || '$';
+}
+function fmt(n) {
+  return getMoneda() + n.toLocaleString('es-CO', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+const g  = id => parseFloat(document.getElementById(id)?.value) || 0;
+const gv = id => document.getElementById(id)?.value.trim() || '';
+const gb = id => document.getElementById(id)?.checked || false;
+
+// ── EMPRESA ──
+function getEmpresa() {
+  try { return JSON.parse(localStorage.getItem('mqe_empresa') || '{}'); }
+  catch(e) { return {}; }
+}
+function guardarEmpresa() {
+  const data = {
+    nombre:    document.getElementById('empNombre').value.trim(),
+    tipoId:    document.getElementById('empTipoId').value,
+    id:        document.getElementById('empId').value.trim(),
+    tel:       document.getElementById('empTel').value.trim(),
+    ciudad:    document.getElementById('empCiudad').value.trim(),
+    direccion: document.getElementById('empDireccion').value.trim(),
+    email:     document.getElementById('empEmail').value.trim(),
+    moneda:    document.getElementById('empMoneda').value,
+  };
+  localStorage.setItem('mqe_empresa', JSON.stringify(data));
+  document.getElementById('empSavedMsg').style.display = 'block';
+  setTimeout(() => document.getElementById('empSavedMsg').style.display = 'none', 2500);
+  renderEmpresaDisplay();
+}
+function abrirEmpresa() {
+  const emp = getEmpresa();
+  if (emp.nombre)    document.getElementById('empNombre').value    = emp.nombre;
+  if (emp.tipoId)    document.getElementById('empTipoId').value    = emp.tipoId;
+  if (emp.id)        document.getElementById('empId').value        = emp.id;
+  if (emp.tel)       document.getElementById('empTel').value       = emp.tel;
+  if (emp.ciudad)    document.getElementById('empCiudad').value    = emp.ciudad;
+  if (emp.direccion) document.getElementById('empDireccion').value = emp.direccion;
+  if (emp.email)     document.getElementById('empEmail').value     = emp.email;
+  // Renderizar select de monedas con valor guardado
+  renderMonedaSelect(emp.moneda || null);
+  renderMonedaCustomList();
+  document.getElementById('modalEmpresa').classList.add('open');
+}
+function cerrarEmpresa() {
+  document.getElementById('modalEmpresa').classList.remove('open');
+}
+function renderEmpresaDisplay() {
+  const emp = getEmpresa();
+  const el = document.getElementById('empresa-display-1');
+  if (!el) return;
+  if (emp.nombre) {
+    el.innerHTML = `<div class="empresa-display">
+      <div class="empresa-info">
+        <div class="empresa-name">${emp.nombre}</div>
+        <div class="empresa-sub">${emp.tipoId || 'ID'}: ${emp.id || '—'} &nbsp;•&nbsp; ${emp.ciudad || ''}</div>
+      </div>
+      <button class="empresa-edit" onclick="abrirEmpresa()">Editar</button>
+    </div>`;
+  } else {
+    el.innerHTML = `<div class="empresa-display" onclick="abrirEmpresa()" style="cursor:pointer;">
+      <div class="empresa-info">
+        <div class="empresa-name" style="color:var(--ember2);">Configura tu empresa</div>
+        <div class="empresa-sub">Toca aquí para agregar nombre, ${gv('empTipoId') || 'NIT/RUT'} y datos de contacto</div>
+      </div>
+      <span style="color:var(--ember2);font-size:1.2rem;">&#8594;</span>
+    </div>`;
+  }
+}
+
+// ── NUM COTIZACION ──
+function getCotNum() {
+  return String(parseInt(localStorage.getItem('mqe_cotnum') || '0') + 1).padStart(3, '0');
+}
+function incCotNum() {
+  const n = parseInt(localStorage.getItem('mqe_cotnum') || '0') + 1;
+  localStorage.setItem('mqe_cotnum', n);
+  return String(n).padStart(3, '0');
+}
+
+// ── NAVIGATION ──
+function goStep(n) {
+  document.getElementById('panel-' + currentStep).classList.remove('active');
+  document.getElementById('tab-' + currentStep).classList.remove('active');
+  if (n > currentStep) document.getElementById('tab-' + currentStep).classList.add('done');
+  currentStep = n;
+  document.getElementById('panel-' + n).classList.add('active');
+  document.getElementById('tab-' + n).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function goResumen() {
+  renderResumen();
+  goStep(5);
+}
+
+// ── IVA / DESCUENTO TOGGLE VISIBILITY ──
+document.addEventListener('change', function(e) {
+  if (e.target.id === 'ivaActivo') {
+    document.getElementById('ivaRow').style.display = e.target.checked ? '' : 'none';
+    liveCalc();
+  }
+  if (e.target.id === 'descActivo') {
+    document.getElementById('descRow').style.display = e.target.checked ? '' : 'none';
+    liveCalc();
+  }
+});
+
+// ── CÁLCULO PRINCIPAL ──
+function calcValues() {
+  const mat  = g('tubos') + g('madera') + g('accesorios') + g('pintura') + g('otrosMat');
+  const mo   = g('horas') * g('valorHora');
+  const ext  = g('transporte') + g('instalacion') + g('energia') + g('herramientas') + g('otrosExtra');
+  const costo   = mat + mo + ext;
+  const margen  = g('margenInput');
+  const ganancia = costo * (margen / 100);
+  const precioBase = costo + ganancia; // precio antes de desc e IVA
+
+  const ivaActivo  = gb('ivaActivo');
+  const descActivo = gb('descActivo');
+  const ivaPct     = g('ivaPct');
+  const descPct    = g('descPct');
+
+  const descMonto = descActivo ? precioBase * (descPct / 100) : 0;
+  const subtotal  = precioBase - descMonto;
+  const ivaMonto  = ivaActivo  ? subtotal * (ivaPct / 100) : 0;
+  const total     = subtotal + ivaMonto;
+
+  return { mat, mo, ext, costo, margen, ganancia, precioBase,
+           ivaActivo, ivaPct, ivaMonto, descActivo, descPct, descMonto, subtotal, total };
+}
+
+function liveCalc() {
+  const v = calcValues();
+  const s = (id, val) => { const el=document.getElementById(id); if(el) el.textContent=val; };
+
+  s('subtMat',  fmt(v.mat));
+  s('subtMO',   fmt(v.mo));
+  s('subtExtra',fmt(v.ext));
+
+  s('rMat',     fmt(v.mat));
+  s('rMO',      fmt(v.mo));
+  s('rExtra',   fmt(v.ext));
+  s('rCosto',   fmt(v.costo));
+  s('rMargenPct', v.margen);
+  s('rGanancia',fmt(v.ganancia));
+  s('rSubtotal',fmt(v.subtotal));
+  s('rTotal',   fmt(v.total));
+
+  // descuento
+  const descRow = document.getElementById('rDescRow');
+  if (descRow) {
+    descRow.style.display = v.descActivo ? '' : 'none';
+    s('rDescLabel', `Descuento (${v.descPct}%)`);
+    s('rDesc', '-' + fmt(v.descMonto));
+  }
+  // IVA
+  const ivaRow = document.getElementById('rIvaRow');
+  if (ivaRow) {
+    ivaRow.style.display = v.ivaActivo ? '' : 'none';
+    s('rIvaLabel', `IVA (${v.ivaPct}%)`);
+    s('rIva', fmt(v.ivaMonto));
+  }
+
+  const disp = document.getElementById('precioDisplay');
+  if (disp) {
+    disp.textContent = fmt(v.total);
+    disp.className = 'results-price' + (v.total > 0 ? ' lit' : '');
+  }
+  const note = document.getElementById('resultsNote');
+  if (note) note.textContent = v.total > 0
+    ? `Costo ${fmt(v.costo)} + ${v.margen}% ganancia${v.ivaActivo ? ' + IVA' : ''}${v.descActivo ? ' - descuento' : ''}`
+    : 'Completa los costos para ver el total';
+}
+
+// ── MARGEN HELPERS ──
+function syncSlider() {
+  document.getElementById('margenSlider').value = Math.min(100, Math.max(0, g('margenInput')));
+}
+function syncInput() {
+  document.getElementById('margenInput').value = g('margenSlider');
+}
+function adjustMargen(delta) {
+  const el = document.getElementById('margenInput');
+  el.value = Math.max(0, (parseFloat(el.value) || 0) + delta);
+  syncSlider(); liveCalc();
+}
+
+// ── RESUMEN ──
+function renderResumen() {
+  const emp = getEmpresa();
+  const v   = calcValues();
+  const cotN  = document.getElementById('cotNumDisplay').textContent;
+  const fecha = new Date().toLocaleDateString('es-CO', {year:'numeric', month:'long', day:'numeric'});
+  const medidas = [
+    gv('medAncho') && 'Ancho: ' + gv('medAncho'),
+    gv('medAlto')  && 'Alto: '  + gv('medAlto'),
+    gv('medOtras')
+  ].filter(Boolean).join(' | ') || '—';
+
+  document.getElementById('resumenContenido').innerHTML = `
+    <div class="summary-grid">
+      <div class="summary-item"><div class="summary-item-label">Empresa</div><div class="summary-item-val">${emp.nombre || '(No configurada)'}</div></div>
+      <div class="summary-item"><div class="summary-item-label">Cotización N.°</div><div class="summary-item-val">${cotN} — ${fecha}</div></div>
+      <div class="summary-item"><div class="summary-item-label">Cliente</div><div class="summary-item-val">${gv('clienteNombre') || '—'}</div></div>
+      <div class="summary-item"><div class="summary-item-label">Teléfono / WA</div><div class="summary-item-val">${gv('clienteTel') || '—'}</div></div>
+      <div class="summary-item"><div class="summary-item-label">Tipo de trabajo</div><div class="summary-item-val">${gv('tipoTrabajo') || '—'}</div></div>
+      <div class="summary-item"><div class="summary-item-label">Plazo</div><div class="summary-item-val">${gv('plazoEntrega') || '—'}</div></div>
+      <div class="summary-item"><div class="summary-item-label">Medidas</div><div class="summary-item-val">${medidas}</div></div>
+      <div class="summary-item"><div class="summary-item-label">Forma de pago</div><div class="summary-item-val">${gv('formaPago') || '—'}</div></div>
+    </div>
+    <div class="results-card" style="margin-bottom:1rem;">
+      <div class="results-header">
+        <div class="results-eyebrow">Precio Total al Cliente</div>
+        <div class="results-price lit">${fmt(v.total)}</div>
+        <div class="results-note">Ganancia interna: ${fmt(v.ganancia)} (${v.margen}%)</div>
+      </div>
+      <div class="results-body">
+        <div class="r-row"><span class="r-label">Subtotal antes de IVA/dto</span><span class="r-val">${fmt(v.subtotal)}</span></div>
+        ${v.descActivo ? `<div class="r-row"><span class="r-label">Descuento (${v.descPct}%)</span><span class="r-val red">-${fmt(v.descMonto)}</span></div>` : ''}
+        ${v.ivaActivo  ? `<div class="r-row"><span class="r-label">IVA (${v.ivaPct}%)</span><span class="r-val blue">${fmt(v.ivaMonto)}</span></div>` : ''}
+      </div>
+      <div class="r-total"><span class="r-total-label">Total Final</span><span class="r-total-val">${fmt(v.total)}</span></div>
+    </div>
+    ${gv('descripcion') ? `<div class="card" style="padding:1rem;margin-bottom:1rem;">
+      <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:0.5rem;">Descripción</div>
+      <div style="font-size:0.88rem;color:var(--text);line-height:1.6;">${gv('descripcion')}</div>
+    </div>` : ''}
+  `;
+}
+
+// ── PDF GENERATION ──
+async function generarPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc  = new jsPDF({ unit: 'mm', format: 'a4' });
+  const emp  = getEmpresa();
+  const v    = calcValues();
+  const cotN = document.getElementById('cotNumDisplay').textContent;
+  const fecha = new Date().toLocaleDateString('es-CO', {year:'numeric', month:'long', day:'numeric'});
+  const mostrarDesglose = gb('mostrarDesglose');
+  const W = 210; const M = 18;
+  const PAGE_H = 297;
+  const FOOTER_H = 14;
+  const SAFE_BOTTOM = PAGE_H - FOOTER_H;
+  let y = 0;
+  let pageNum = 1;
+
+  // ── PALETA DE COLORES SEGÚN TEMA ACTIVO ──
+  // Cada paleta: { hdr1, hdr2, hdrText, hdrTextOnDark,
+  //   clienteBg, clienteLabel, clienteNombre, clienteInfo,
+  //   trabajoBg, trabajoLabel, trabajoText,
+  //   descBg, descLabel, descText,
+  //   tableHeaderFill, tableHeaderText, tableRow1, tableRow2, tableRowText, tableRowAccent,
+  //   totalesBg, totalesText, totalesAccent, totalesBold,
+  //   totalFill1, totalFill2, totalText,
+  //   pagoBg, pagoLabel, pagoText,
+  //   condBg, condLabel, condText,
+  //   lineColor, firmaText,
+  //   pageBg, pageDocColor }
+  const PALETAS = {
+    'tema-oscuro': {
+      hdr1:[212,147,10], hdr2:[160,100,0], hdrOnDark:true,
+      clienteBg:[30,30,37], clienteLabel:[240,168,32], clienteNombre:[228,228,236], clienteInfo:[180,180,196],
+      trabajoBg:[34,34,42], trabajoLabel:[240,168,32], trabajoText:[228,228,236],
+      descBg:[28,28,36], descLabel:[240,168,32], descText:[200,200,214], descCont:[150,150,170],
+      thFill:[212,147,10], thText:[0,0,0], tr1:[30,30,38], tr2:[26,26,34], trText:[200,200,214], trAccent:[240,168,32],
+      totBg:[22,22,30], totText:[200,200,214], totAccent:[220,80,80], totBold:[228,228,236], totIva:[96,165,250],
+      totalFill1:[160,100,0], totalFill2:[212,147,10], totalText:[0,0,0],
+      pagoBg:[18,35,18], pagoLabel:[34,197,94], pagoText:[180,220,180],
+      condBg:[22,22,30], condLabel:[240,168,32], condText:[150,150,170],
+      lineColor:[60,60,80], firmaText:[100,100,120],
+      pageBg:[255,255,255]
+    },
+    'tema-azul': {
+      hdr1:[45,140,240], hdr2:[20,80,160], hdrOnDark:true,
+      clienteBg:[10,25,48], clienteLabel:[91,168,245], clienteNombre:[216,232,248], clienteInfo:[90,120,152],
+      trabajoBg:[15,30,55], trabajoLabel:[91,168,245], trabajoText:[216,232,248],
+      descBg:[12,25,50], descLabel:[91,168,245], descText:[180,210,240], descCont:[90,120,152],
+      thFill:[45,140,240], thText:[0,0,0], tr1:[15,30,55], tr2:[10,22,42], trText:[180,210,240], trAccent:[91,168,245],
+      totBg:[8,18,35], totText:[180,210,240], totAccent:[220,80,80], totBold:[216,232,248], totIva:[96,165,250],
+      totalFill1:[20,80,160], totalFill2:[45,140,240], totalText:[0,0,0],
+      pagoBg:[10,35,20], pagoLabel:[34,197,94], pagoText:[160,220,180],
+      condBg:[8,18,35], condLabel:[91,168,245], condText:[90,120,152],
+      lineColor:[30,60,100], firmaText:[90,120,152],
+      pageBg:[255,255,255]
+    },
+    'tema-verde': {
+      hdr1:[22,163,74], hdr2:[6,95,44], hdrOnDark:true,
+      clienteBg:[10,30,18], clienteLabel:[74,222,128], clienteNombre:[208,240,224], clienteInfo:[58,112,80],
+      trabajoBg:[13,38,20], trabajoLabel:[74,222,128], trabajoText:[208,240,224],
+      descBg:[10,30,18], descLabel:[74,222,128], descText:[170,230,200], descCont:[58,112,80],
+      thFill:[22,163,74], thText:[0,0,0], tr1:[13,38,20], tr2:[10,28,16], trText:[170,230,200], trAccent:[74,222,128],
+      totBg:[8,22,14], totText:[170,230,200], totAccent:[220,80,80], totBold:[208,240,224], totIva:[96,165,250],
+      totalFill1:[6,95,44], totalFill2:[22,163,74], totalText:[0,0,0],
+      pagoBg:[8,30,15], pagoLabel:[74,222,128], pagoText:[160,230,180],
+      condBg:[8,22,14], condLabel:[74,222,128], condText:[58,112,80],
+      lineColor:[20,60,35], firmaText:[58,112,80],
+      pageBg:[255,255,255]
+    },
+    'tema-rojo': {
+      hdr1:[220,38,38], hdr2:[127,29,29], hdrOnDark:true,
+      clienteBg:[30,12,12], clienteLabel:[252,165,165], clienteNombre:[240,216,216], clienteInfo:[120,88,88],
+      trabajoBg:[38,15,15], trabajoLabel:[252,165,165], trabajoText:[240,216,216],
+      descBg:[30,12,12], descLabel:[252,165,165], descText:[210,188,188], descCont:[120,88,88],
+      thFill:[220,38,38], thText:[255,255,255], tr1:[38,15,15], tr2:[30,10,10], trText:[210,188,188], trAccent:[252,165,165],
+      totBg:[22,8,8], totText:[210,188,188], totAccent:[220,80,80], totBold:[240,216,216], totIva:[96,165,250],
+      totalFill1:[127,29,29], totalFill2:[220,38,38], totalText:[255,255,255],
+      pagoBg:[10,30,15], pagoLabel:[34,197,94], pagoText:[160,220,180],
+      condBg:[22,8,8], condLabel:[252,165,165], condText:[120,88,88],
+      lineColor:[80,30,30], firmaText:[120,88,88],
+      pageBg:[255,255,255]
+    },
+    'tema-blanco': {
+      hdr1:[184,114,0], hdr2:[140,80,0], hdrOnDark:false,
+      clienteBg:[242,242,248], clienteLabel:[140,80,0], clienteNombre:[17,17,24], clienteInfo:[80,80,100],
+      trabajoBg:[235,235,242], trabajoLabel:[140,80,0], trabajoText:[17,17,24],
+      descBg:[242,242,248], descLabel:[140,80,0], descText:[50,50,70], descCont:[130,130,150],
+      thFill:[184,114,0], thText:[255,255,255], tr1:[248,248,252], tr2:[238,238,245], trText:[50,50,70], trAccent:[140,80,0],
+      totBg:[235,235,242], totText:[50,50,70], totAccent:[180,30,30], totBold:[17,17,24], totIva:[30,80,200],
+      totalFill1:[140,80,0], totalFill2:[184,114,0], totalText:[255,255,255],
+      pagoBg:[235,248,235], pagoLabel:[20,120,50], pagoText:[20,80,40],
+      condBg:[242,242,248], condLabel:[140,80,0], condText:[100,100,120],
+      lineColor:[180,180,200], firmaText:[130,130,150],
+      pageBg:[255,255,255]
+    },
+    'tema-ejecutivo': {
+      hdr1:[55,65,81], hdr2:[17,24,39], hdrOnDark:false,
+      clienteBg:[238,238,244], clienteLabel:[55,65,81], clienteNombre:[17,24,39], clienteInfo:[75,85,99],
+      trabajoBg:[230,230,238], trabajoLabel:[55,65,81], trabajoText:[17,24,39],
+      descBg:[238,238,244], descLabel:[55,65,81], descText:[50,60,75], descCont:[130,140,155],
+      thFill:[55,65,81], thText:[255,255,255], tr1:[246,246,250], tr2:[236,236,242], trText:[50,60,75], trAccent:[55,65,81],
+      totBg:[230,230,238], totText:[50,60,75], totAccent:[180,30,30], totBold:[17,24,39], totIva:[30,80,200],
+      totalFill1:[17,24,39], totalFill2:[55,65,81], totalText:[255,255,255],
+      pagoBg:[230,244,232], pagoLabel:[20,100,45], pagoText:[20,70,35],
+      condBg:[238,238,244], condLabel:[55,65,81], condText:[100,110,125],
+      lineColor:[180,180,195], firmaText:[130,140,155],
+      pageBg:[255,255,255]
+    },
+    'tema-papel': {
+      hdr1:[139,69,19], hdr2:[92,42,10], hdrOnDark:false,
+      clienteBg:[245,238,225], clienteLabel:[139,69,19], clienteNombre:[44,26,14], clienteInfo:[107,76,48],
+      trabajoBg:[240,230,215], trabajoLabel:[139,69,19], trabajoText:[44,26,14],
+      descBg:[245,238,225], descLabel:[139,69,19], descText:[70,45,25], descCont:[160,128,96],
+      thFill:[139,69,19], thText:[255,255,255], tr1:[250,244,232], tr2:[242,232,216], trText:[70,45,25], trAccent:[139,69,19],
+      totBg:[240,230,215], totText:[70,45,25], totAccent:[160,40,30], totBold:[44,26,14], totIva:[26,74,138],
+      totalFill1:[92,42,10], totalFill2:[139,69,19], totalText:[255,255,255],
+      pagoBg:[232,244,232], pagoLabel:[45,100,35], pagoText:[30,70,25],
+      condBg:[245,238,225], condLabel:[139,69,19], condText:[107,76,48],
+      lineColor:[200,176,148], firmaText:[160,128,96],
+      pageBg:[255,255,255]
+    }
+  };
+
+  // Obtener paleta del tema activo (fallback a oscuro)
+  const P = PALETAS[temaActivo] || PALETAS['tema-oscuro'];
+
+  // ── HELPER: texto seguro ──
+  function ts(str) {
+    if (!str) return '';
+    return str
+      .replace(/[\u{1F000}-\u{1FFFF}]/gu, '')
+      .replace(/[\u{2600}-\u{27BF}]/gu, '')
+      .replace(/[^\x00-\xFF]/g, '?');
+  }
+
+  // ── HELPER: pie de página ──
+  function drawFooter() {
+    doc.setFillColor(...P.hdr1);
+    doc.rect(0, PAGE_H - FOOTER_H, W, FOOTER_H, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7);
+    doc.setTextColor(P.hdrOnDark ? 0 : 255, P.hdrOnDark ? 0 : 255, P.hdrOnDark ? 0 : 255);
+    doc.text('Generado con MQE Calculator Pro  -  Herreria Profesional', W/2, PAGE_H - 5, { align: 'center' });
+  }
+
+  // ── HELPER: nueva página ──
+  function checkPage(necesitaEspacio) {
+    if (y + necesitaEspacio > SAFE_BOTTOM) {
+      drawFooter();
+      doc.addPage();
+      pageNum++;
+      doc.setFillColor(...P.hdr1);
+      doc.rect(0, 0, W, 8, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.5);
+      doc.setTextColor(P.hdrOnDark ? 0 : 255, P.hdrOnDark ? 0 : 255, P.hdrOnDark ? 0 : 255);
+      const empNom = ts(emp.nombre) || 'HERRERIA PROFESIONAL';
+      doc.text(`${empNom}  —  Cotizacion N. ${cotN}  —  ${ts(fecha)}`, M, 5.5);
+      doc.text(`Pagina ${pageNum}`, W - M, 5.5, { align: 'right' });
+      y = 16;
+    }
+  }
+
+  // ── HEADER PRIMERA PÁGINA ──
+  doc.setFillColor(...P.hdr1);
+  doc.rect(0, 0, W, 28, 'F');
+  doc.setFillColor(...P.hdr2);
+  doc.rect(0, 25, W, 3, 'F');
+  const hTxtColor = P.hdrOnDark ? [0,0,0] : [255,255,255];
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(20);
+  doc.setTextColor(...hTxtColor);
+  doc.text(ts(emp.nombre) || 'HERRERIA PROFESIONAL', M, 12);
+  doc.setFontSize(8);
+  doc.setFont('helvetica', 'normal');
+  if (emp.tipoId && emp.id) doc.text(`${emp.tipoId}: ${ts(emp.id)}`, M, 18);
+  if (emp.tel)    doc.text(`Tel: ${ts(emp.tel)}`, M, 22);
+  const ciudadDir = [ts(emp.ciudad), ts(emp.direccion)].filter(Boolean).join(' — ');
+  if (ciudadDir)  doc.text(ciudadDir, 90, 18);
+  if (emp.email)  doc.text(ts(emp.email), 90, 22);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(22);
+  doc.setTextColor(...hTxtColor);
+  doc.text('COTIZACION', W - M, 13, { align: 'right' });
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'normal');
+  doc.text(`N. ${cotN}`, W - M, 20, { align: 'right' });
+  doc.text(ts(fecha), W - M, 25, { align: 'right' });
+  y = 36;
+
+  // ── BLOQUE CLIENTE ──
+  checkPage(38);
+  doc.setFillColor(...P.clienteBg);
+  doc.roundedRect(M, y, W - 2*M, 30, 3, 3, 'F');
+  doc.setTextColor(...P.clienteLabel);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7.5);
+  doc.text('COTIZADO A:', M + 4, y + 6);
+  doc.setTextColor(...P.clienteNombre);
+  doc.setFontSize(12);
+  doc.text(ts(gv('clienteNombre')) || 'Cliente', M + 4, y + 14);
+  doc.setFontSize(8.5);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(...P.clienteInfo);
+  const telStr  = gv('clienteTel')    ? `Tel: ${ts(gv('clienteTel'))}`  : '';
+  const ciudStr = gv('clienteCiudad') ? ts(gv('clienteCiudad'))         : '';
+  const linea1  = [telStr, ciudStr].filter(Boolean).join('   ');
+  if (linea1) doc.text(linea1, M + 4, y + 21);
+  const dirStr = gv('clienteDireccion') ? `Dir: ${ts(gv('clienteDireccion'))}` : '';
+  if (dirStr)  doc.text(dirStr, M + 4, y + 27);
+  y += 38;
+
+  // ── DETALLE TRABAJO ──
+  const hasTrabajo = gv('tipoTrabajo') || gv('medAncho') || gv('plazoEntrega');
+  if (hasTrabajo) {
+    checkPage(30);
+    doc.setFillColor(...P.trabajoBg);
+    doc.roundedRect(M, y, W - 2*M, 24, 3, 3, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7.5);
+    doc.setTextColor(...P.trabajoLabel);
+    doc.text('DETALLE DEL TRABAJO', M + 4, y + 6);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(...P.trabajoText);
+    const tipo    = ts(gv('tipoTrabajo'))  || '—';
+    const medidas = [
+      gv('medAncho') && 'Ancho: '+ts(gv('medAncho')),
+      gv('medAlto')  && 'Alto: ' +ts(gv('medAlto')),
+      ts(gv('medOtras'))
+    ].filter(Boolean).join(' | ') || '—';
+    const plazo = ts(gv('plazoEntrega')) || '—';
+    doc.text(`Tipo: ${tipo}`, M + 4, y + 13);
+    doc.text(`Entrega: ${plazo}`, W/2 + 10, y + 13);
+    doc.text(`Medidas: ${medidas}`, M + 4, y + 20);
+    y += 30;
+  }
+
+  // ── DESCRIPCION — paginación inteligente ──
+  if (gv('descripcion')) {
+    const desc  = ts(gv('descripcion'));
+    doc.setFontSize(9);
+    const allLines = doc.splitTextToSize(desc, W - 2*M - 10);
+    const lineH = 5.2;
+    const headerH = 14;
+    const paddingBottom = 6;
+    let remainingLines = [...allLines];
+    let firstChunk = true;
+    while (remainingLines.length > 0) {
+      const spaceAvail = SAFE_BOTTOM - y - (firstChunk ? headerH : 10);
+      const maxLines   = Math.max(1, Math.floor(spaceAvail / lineH));
+      const chunk      = remainingLines.splice(0, maxLines);
+      const blockH     = chunk.length * lineH + (firstChunk ? headerH : 10) + paddingBottom;
+      checkPage(blockH);
+      doc.setFillColor(...P.descBg);
+      doc.roundedRect(M, y, W - 2*M, blockH, 3, 3, 'F');
+      if (firstChunk) {
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(7.5);
+        doc.setTextColor(...P.descLabel);
+        doc.text('DESCRIPCION DEL SERVICIO', M + 4, y + 6);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        doc.setTextColor(...P.descText);
+        doc.text(chunk, M + 4, y + 12);
+      } else {
+        doc.setFont('helvetica', 'italic');
+        doc.setFontSize(7);
+        doc.setTextColor(...P.descCont);
+        doc.text('(continuacion)', M + 4, y + 5);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        doc.setTextColor(...P.descText);
+        doc.text(chunk, M + 4, y + 10);
+      }
+      y += blockH + 4;
+      firstChunk = false;
+    }
+  }
+
+  // ── TABLA DESGLOSE ──
+  if (mostrarDesglose) {
+    const items = [
+      ['Materiales (metal, tubos, accesorios, pintura)', v.mat],
+      ['Mano de obra (' + g('horas') + ' hrs x ' + fmt(g('valorHora')) + '/hr)', v.mo],
+      ['Costos adicionales (transporte, instalacion, otros)', v.ext],
+    ].filter(item => item[1] > 0);
+    const desgloseH = 10 + 8 + items.length * 8 + 4;
+    checkPage(desgloseH);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.setTextColor(...P.trabajoLabel);
+    doc.text('DESGLOSE DE COSTOS', M, y + 5);
+    y += 10;
+    doc.setFillColor(...P.thFill);
+    doc.rect(M, y, W - 2*M, 8, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.setTextColor(...P.thText);
+    doc.text('Concepto', M + 4, y + 5.5);
+    doc.text('Valor', W - M - 4, y + 5.5, { align: 'right' });
+    y += 8;
+    items.forEach((item, i) => {
+      checkPage(8);
+      doc.setFillColor(...(i % 2 === 0 ? P.tr1 : P.tr2));
+      doc.rect(M, y, W - 2*M, 8, 'F');
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.setTextColor(...P.trText);
+      doc.text(item[0], M + 4, y + 5.5);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(...P.trAccent);
+      doc.text(fmt(item[1]), W - M - 4, y + 5.5, { align: 'right' });
+      y += 8;
+    });
+    y += 4;
+  }
+
+  // ── TOTALES ──
+  const linesTotal = [];
+  linesTotal.push({ label: 'Subtotal', val: fmt(v.precioBase), color: P.totText, bold: false });
+  if (v.descActivo) {
+    linesTotal.push({ label: `Descuento (${v.descPct}%)`, val: '-' + fmt(v.descMonto), color: P.totAccent, bold: false });
+    linesTotal.push({ label: 'Subtotal con descuento', val: fmt(v.subtotal), color: P.totBold, bold: true });
+  }
+  if (v.ivaActivo) {
+    linesTotal.push({ label: `IVA (${v.ivaPct}%)`, val: fmt(v.ivaMonto), color: P.totIva, bold: false });
+  }
+  if (linesTotal.length > 0) {
+    const thTotal = linesTotal.length * 8 + 2;
+    checkPage(thTotal + 4);
+    doc.setFillColor(...P.totBg);
+    doc.rect(M, y, W - 2*M, thTotal, 'F');
+    linesTotal.forEach((lt, i) => {
+      const ry = y + i*8 + 6;
+      doc.setFont('helvetica', lt.bold ? 'bold' : 'normal');
+      doc.setFontSize(8.5);
+      doc.setTextColor(...lt.color);
+      doc.text(lt.label, M + 4, ry);
+      doc.text(lt.val, W - M - 4, ry, { align: 'right' });
+    });
+    y += thTotal + 4;
+  }
+
+  // ── CAJA TOTAL FINAL ──
+  checkPage(26);
+  doc.setFillColor(...P.totalFill1);
+  doc.roundedRect(M, y, W - 2*M, 18, 4, 4, 'F');
+  doc.setFillColor(...P.totalFill2);
+  doc.roundedRect(M, y, W - 2*M, 17, 4, 4, 'F');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.setTextColor(...P.totalText);
+  const labelTotal = v.ivaActivo ? 'TOTAL (IVA incluido)' : 'PRECIO TOTAL';
+  doc.text(labelTotal, M + 6, y + 11);
+  doc.setFontSize(16);
+  doc.text(fmt(v.total), W - M - 6, y + 12, { align: 'right' });
+  y += 26;
+
+  // ── FORMA DE PAGO ──
+  if (gv('formaPago')) {
+    checkPage(18);
+    doc.setFillColor(...P.pagoBg);
+    doc.roundedRect(M, y, W - 2*M, 12, 3, 3, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7.5);
+    doc.setTextColor(...P.pagoLabel);
+    doc.text('FORMA DE PAGO:', M + 4, y + 7.5);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(...P.pagoText);
+    doc.text(ts(gv('formaPago')), M + 46, y + 7.5);
+    y += 18;
+  }
+
+  // ── CONDICIONES ──
+  checkPage(28);
+  doc.setFillColor(...P.condBg);
+  doc.roundedRect(M, y, W - 2*M, 20, 3, 3, 'F');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7.5);
+  doc.setTextColor(...P.condLabel);
+  doc.text('CONDICIONES:', M + 4, y + 6);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(...P.condText);
+  doc.text('- Esta cotizacion tiene validez de 15 dias a partir de la fecha de emision.', M + 4, y + 11.5);
+  doc.text('- Los precios pueden variar si se realizan cambios en el diseno o materiales.', M + 4, y + 16.5);
+  y += 28;
+
+  // ── FIRMAS ──
+  checkPage(20);
+  doc.setDrawColor(...P.lineColor);
+  doc.line(M, y + 10, M + 65, y + 10);
+  doc.line(W - M - 65, y + 10, W - M, y + 10);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7.5);
+  doc.setTextColor(...P.firmaText);
+  doc.text('Firma del cliente', M, y + 14);
+  doc.text('Firma del contratista', W - M, y + 14, { align: 'right' });
+
+  // ── PIE DE ÚLTIMA PÁGINA ──
+  drawFooter();
+
+  const newNum = incCotNum();
+  document.getElementById('cotNumDisplay').textContent = newNum;
+  const nombreLimpio = ts(gv('clienteNombre') || 'Cliente').replace(/\s+/g,'_').replace(/[^a-zA-Z0-9_]/g,'');
+  doc.save(`Cotizacion_${newNum}_${nombreLimpio}.pdf`);
+  showNotif('PDF generado y descargado');
+}
+
+// ── WHATSAPP ──
+function enviarWhatsApp() {
+  const emp = getEmpresa();
+  const v   = calcValues();
+  const cotN = document.getElementById('cotNumDisplay').textContent;
+  const fecha = new Date().toLocaleDateString('es-CO', {year:'numeric', month:'long', day:'numeric'});
+  const telCliente = gv('clienteTel').replace(/[^0-9+]/g, '');
+
+  let msg = `*${emp.nombre || 'HERRERIA PROFESIONAL'}*\n`;
+  if (emp.tipoId && emp.id) msg += `${emp.tipoId}: ${emp.id}\n`;
+  if (emp.tel)    msg += `Tel: ${emp.tel}\n`;
+  msg += `\n*COTIZACION N. ${cotN}*\n`;
+  msg += `Fecha: ${fecha}\n`;
+  msg += `-------------------------------\n`;
+  msg += `*Cliente:* ${gv('clienteNombre') || '—'}\n`;
+  if (gv('clienteDireccion')) msg += `*Obra:* ${gv('clienteDireccion')}\n`;
+  if (gv('tipoTrabajo'))  msg += `\n*Trabajo:* ${gv('tipoTrabajo')}\n`;
+  const medidas = [
+    gv('medAncho') && 'Ancho: '+gv('medAncho'),
+    gv('medAlto')  && 'Alto: ' +gv('medAlto'),
+    gv('medOtras')
+  ].filter(Boolean).join(' | ');
+  if (medidas)           msg += `*Medidas:* ${medidas}\n`;
+  if (gv('plazoEntrega'))msg += `*Entrega:* ${gv('plazoEntrega')}\n`;
+  if (gv('descripcion')) msg += `\n*Descripcion:*\n${gv('descripcion')}\n`;
+  msg += `\n-------------------------------\n`;
+  msg += `Subtotal: ${fmt(v.precioBase)}\n`;
+  if (v.descActivo) msg += `Descuento (${v.descPct}%): -${fmt(v.descMonto)}\n`;
+  if (v.ivaActivo)  msg += `IVA (${v.ivaPct}%): ${fmt(v.ivaMonto)}\n`;
+  msg += `-------------------------------\n`;
+  msg += `*TOTAL: ${fmt(v.total)}*\n`;
+  if (gv('formaPago')) msg += `\n*Forma de pago:* ${gv('formaPago')}\n`;
+  msg += `\n_Validez: 15 dias. Generado con MQE Calculator Pro_`;
+
+  const url = telCliente
+    ? `https://wa.me/${telCliente.replace('+','')}?text=${encodeURIComponent(msg)}`
+    : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+  window.open(url, '_blank');
+}
+
+// ── REINICIAR ──
+function reiniciar() {
+  if (!confirm('¿Limpiar todo y comenzar una nueva cotizacion?')) return;
+  ['tubos','madera','accesorios','pintura','otrosMat','horas','valorHora',
+   'transporte','instalacion','energia','herramientas','otrosExtra'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  ['clienteNombre','clienteTel','clienteCiudad','clienteDireccion',
+   'medAncho','medAlto','medOtras','descripcion'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  ['tipoTrabajo','plazoEntrega','formaPago'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  document.getElementById('margenInput').value  = 40;
+  document.getElementById('margenSlider').value = 40;
+  document.getElementById('ivaActivo').checked  = false;
+  document.getElementById('descActivo').checked = false;
+  document.getElementById('ivaRow').style.display  = 'none';
+  document.getElementById('descRow').style.display = 'none';
+  document.getElementById('mostrarDesglose').checked = true;
+  liveCalc();
+  for (let i=1;i<=5;i++) {
+    const t = document.getElementById('tab-'+i);
+    t.classList.remove('active','done');
+  }
+  currentStep = 1;
+  document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-1').classList.add('active');
+  document.getElementById('tab-1').classList.add('active');
+  document.getElementById('cotNumDisplay').textContent = getCotNum();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ── NOTIFICACION ──
+function showNotif(msg) {
+  const el = document.getElementById('notif');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+// ── INIT ──
+document.addEventListener('DOMContentLoaded', () => {
+  // Aplicar tema guardado
+  aplicarTema(temaActivo);
+
+  // Inicializar select de monedas con valor guardado
+  const empInit = getEmpresa();
+  renderMonedaSelect(empInit.moneda || null);
+
+  renderEmpresaDisplay();
+  document.getElementById('cotNumDisplay').textContent = getCotNum();
+
+  document.getElementById('modalEmpresa').addEventListener('click', function(e) {
+    if (e.target === this) cerrarEmpresa();
+  });
+  document.getElementById('modalTemas').addEventListener('click', function(e) {
+    if (e.target === this) cerrarTemas();
+  });
+  document.getElementById('modalNuevaMoneda').addEventListener('click', function(e) {
+    if (e.target === this) cerrarNuevaMoneda();
+  });
+});
+</script>
+</body>
+</html>
